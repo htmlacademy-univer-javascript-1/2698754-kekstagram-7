@@ -1,9 +1,15 @@
 import { resetScale } from './scale.js';
 import { resetEffects } from './effect.js';
+import { sendData } from './api.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Публикую...',
+};
 
 const ErrorText = {
   INVALID_COUNT: `Максимум ${MAX_HASHTAG_COUNT} хэш-тегов`,
@@ -19,6 +25,7 @@ const cancelButton = form.querySelector('.img-upload__cancel');
 const fileField = form.querySelector('.img-upload__input');
 const hashtagField = form.querySelector('.text__hashtags');
 const commentField = form.querySelector('.text__description');
+const submitButton = form.querySelector('.img-upload__submit');
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -41,6 +48,54 @@ const hasUniqueTags = (value) => {
 };
 
 const hasValidComment = (value) => value.length <= MAX_COMMENT_LENGTH;
+
+const blockSubmitButton = () => {
+  submitButton.disabled = true;
+  submitButton.textContent = SubmitButtonText.SENDING;
+};
+
+const unblockSubmitButton = () => {
+  submitButton.disabled = false;
+  submitButton.textContent = SubmitButtonText.IDLE;
+};
+
+const showMessage = (templateId, buttonClass) => {
+  const template = document.querySelector(`#${templateId}`);
+  const message = template.content.cloneNode(true).firstElementChild;
+  const closeButton = message.querySelector(buttonClass);
+  let isClosed = false;
+
+  const closeMessage = () => {
+    if (isClosed) {
+      return;
+    }
+
+    isClosed = true;
+    document.removeEventListener('keydown', onMessageKeydown, true);
+    document.removeEventListener('click', onMessageOutsideClick);
+    message.remove();
+  };
+
+  function onMessageKeydown(evt) {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      closeMessage();
+    }
+  }
+
+  function onMessageOutsideClick(evt) {
+    if (evt.target === message) {
+      closeMessage();
+    }
+  }
+
+  closeButton.addEventListener('click', closeMessage);
+  document.addEventListener('keydown', onMessageKeydown, true);
+  document.addEventListener('click', onMessageOutsideClick);
+
+  body.append(message);
+};
 
 const showModal = () => {
   overlay.classList.remove('hidden');
@@ -72,9 +127,26 @@ const onCancelButtonClick = () => hideModal();
 
 const onFileInputChange = () => showModal();
 
+const onFormReset = () => {
+  resetScale();
+  resetEffects();
+  pristine.reset();
+};
+
 const onFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+  evt.preventDefault();
+
+  if (pristine.validate()) {
+    blockSubmitButton();
+    sendData(new FormData(evt.target))
+      .then(() => {
+        hideModal();
+        showMessage('success', '.success__button');
+      })
+      .catch(() => {
+        showMessage('error', '.error__button');
+      })
+      .finally(unblockSubmitButton);
   }
 };
 
@@ -85,5 +157,6 @@ pristine.addValidator(commentField, hasValidComment, ErrorText.INVALID_COMMENT);
 
 fileField.addEventListener('change', onFileInputChange);
 cancelButton.addEventListener('click', onCancelButtonClick);
+form.addEventListener('reset', onFormReset);
 form.addEventListener('submit', onFormSubmit);
 
