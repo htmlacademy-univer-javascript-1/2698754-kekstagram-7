@@ -1,6 +1,7 @@
 import { isEscapeKey } from './util.js';
 
 const COMMENTS_STEP = 5;
+const AVATAR_SIZE = 35;
 
 const bigPhotoElement = document.querySelector('.big-picture');
 const bigPhotoImgElement = bigPhotoElement.querySelector('.big-picture__img img');
@@ -13,14 +14,15 @@ const commentsLoaderElement = bigPhotoElement.querySelector('.comments-loader');
 
 let currentComments = [];
 let commentsShown = 0;
+let listenersController = new AbortController();
 
 const createComment = ({ avatar, name, message }) => {
   const avatarElement = document.createElement('img');
   avatarElement.classList.add('social__picture');
   avatarElement.src = avatar;
   avatarElement.alt = name;
-  avatarElement.width = 35;
-  avatarElement.height = 35;
+  avatarElement.width = AVATAR_SIZE;
+  avatarElement.height = AVATAR_SIZE;
 
   const commentElement = document.createElement('li');
   commentElement.classList.add('social__comment');
@@ -34,28 +36,22 @@ const createComment = ({ avatar, name, message }) => {
 };
 
 const renderComments = () => {
-  commentsShown += COMMENTS_STEP;
-
-  if (commentsShown >= currentComments.length) {
-    commentsLoaderElement.classList.add('hidden');
-    commentsShown = currentComments.length;
-  } else {
-    commentsLoaderElement.classList.remove('hidden');
-  }
-
-  const fragment = document.createDocumentFragment();
-  for (let i = 0; i < commentsShown; i++) {
-    fragment.append(createComment(currentComments[i]));
-  }
-
-  socialCommentsElement.innerHTML = '';
-  socialCommentsElement.append(fragment);
+  const comments = currentComments.slice(commentsShown, commentsShown + COMMENTS_STEP);
+  socialCommentsElement.append(...comments.map(createComment));
+  commentsShown += comments.length;
+  commentsLoaderElement.classList.toggle('hidden', commentsShown === currentComments.length);
   socialCommentCountElement.innerHTML = `${commentsShown} из <span class="comments-count">${currentComments.length}</span> комментариев`;
 };
 
-const onCommentsLoaderClick = () => {
-  renderComments();
+const onCommentsLoaderClick = () => renderComments();
+
+const closeBigPhoto = () => {
+  bigPhotoElement.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  listenersController.abort();
 };
+
+const onBigPhotoCloseClick = () => closeBigPhoto();
 
 const onDocumentKeydown = (evt) => {
   if (isEscapeKey(evt)) {
@@ -64,20 +60,16 @@ const onDocumentKeydown = (evt) => {
   }
 };
 
-function closeBigPhoto () {
-  bigPhotoElement.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-}
-
-bigPhotoCloseElement.addEventListener('click', closeBigPhoto);
-commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
-
 const openBigPhoto = (data) => {
   bigPhotoElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
-  socialCommentCountElement.classList.remove('hidden');
-  document.addEventListener('keydown', onDocumentKeydown);
+
+  listenersController.abort();
+  listenersController = new AbortController();
+  const { signal } = listenersController;
+  document.addEventListener('keydown', onDocumentKeydown, { signal });
+  bigPhotoCloseElement.addEventListener('click', onBigPhotoCloseClick, { signal });
+  commentsLoaderElement.addEventListener('click', onCommentsLoaderClick, { signal });
 
   socialCaptionElement.textContent = data.description;
   bigPhotoImgElement.src = data.url;
@@ -86,6 +78,7 @@ const openBigPhoto = (data) => {
 
   currentComments = data.comments;
   commentsShown = 0;
+  socialCommentsElement.innerHTML = '';
   renderComments();
 };
 
