@@ -5,6 +5,7 @@ import { sendData } from './api.js';
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -26,6 +27,8 @@ const fileField = form.querySelector('.img-upload__input');
 const hashtagField = form.querySelector('.text__hashtags');
 const commentField = form.querySelector('.text__description');
 const submitButton = form.querySelector('.img-upload__submit');
+const photoPreview = form.querySelector('.img-upload__preview img');
+const effectsPreviews = form.querySelectorAll('.effects__preview');
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -97,6 +100,26 @@ const showMessage = (templateId, buttonClass) => {
   body.append(message);
 };
 
+const loadUserPhoto = () => {
+  const file = fileField.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  const fileName = file.name.toLowerCase();
+  const matches = FILE_TYPES.some((type) => fileName.endsWith(type));
+
+  if (matches) {
+    const url = URL.createObjectURL(file);
+    photoPreview.src = url;
+    effectsPreviews.forEach((preview) => {
+      preview.style.backgroundImage = `url(${url})`;
+    });
+  }
+};
+
+
 const showModal = () => {
   overlay.classList.remove('hidden');
   body.classList.add('modal-open');
@@ -125,7 +148,10 @@ function onDocumentKeydown(evt) {
 
 const onCancelButtonClick = () => hideModal();
 
-const onFileInputChange = () => showModal();
+const onFileInputChange = () => {
+  loadUserPhoto();
+  showModal();
+};
 
 const onFormReset = () => {
   resetScale();
@@ -159,4 +185,5 @@ fileField.addEventListener('change', onFileInputChange);
 cancelButton.addEventListener('click', onCancelButtonClick);
 form.addEventListener('reset', onFormReset);
 form.addEventListener('submit', onFormSubmit);
+
 
