@@ -11,17 +11,21 @@ const imgFiltersFormElement = imgFiltersElement.querySelector('.img-filters__for
 
 let currentFilter = FilterType.DEFAULT;
 let photos = [];
+let discussedPhotos = [];
 let renderCallback = null;
+let activeButtonElement = imgFiltersFormElement.querySelector('.img-filters__button--active');
 
 const getRandomPhotos = (items) => {
   const copy = items.slice();
 
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+  const count = Math.min(RANDOM_PHOTOS_COUNT, copy.length);
+
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(Math.random() * (copy.length - i));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
 
-  return copy.slice(0, RANDOM_PHOTOS_COUNT);
+  return copy.slice(0, count);
 };
 
 const getDiscussedPhotos = (items) =>
@@ -32,9 +36,9 @@ const getFilteredPhotos = () => {
     case FilterType.RANDOM:
       return getRandomPhotos(photos);
     case FilterType.DISCUSSED:
-      return getDiscussedPhotos(photos);
+      return discussedPhotos;
     default:
-      return photos.slice();
+      return photos;
   }
 };
 
@@ -45,21 +49,17 @@ const onFiltersFormClick = (evt) => {
     return;
   }
 
-  const activeButton = imgFiltersFormElement.querySelector('.img-filters__button--active');
-  if (activeButton) {
-    activeButton.classList.remove('img-filters__button--active');
-  }
-
-  clickedButton.classList.add('img-filters__button--active');
+  activeButtonElement.classList.remove('img-filters__button--active');
+  activeButtonElement = clickedButton;
+  activeButtonElement.classList.add('img-filters__button--active');
   currentFilter = clickedButton.id;
 
-  if (renderCallback) {
-    renderCallback(getFilteredPhotos());
-  }
+  renderCallback(getFilteredPhotos());
 };
 
 const initFilters = (loadedPhotos, callback) => {
-  photos = loadedPhotos.slice();
+  photos = loadedPhotos;
+  discussedPhotos = getDiscussedPhotos(loadedPhotos);
   renderCallback = callback;
 
   imgFiltersElement.classList.remove('img-filters--inactive');
