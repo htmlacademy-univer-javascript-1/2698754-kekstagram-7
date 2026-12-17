@@ -8,7 +8,8 @@ const bigPhotoImgElement = bigPhotoElement.querySelector('.big-picture__img img'
 const bigPhotoCloseElement = bigPhotoElement.querySelector('.big-picture__cancel');
 const socialCaptionElement = bigPhotoElement.querySelector('.social__caption');
 const socialCommentsElement = bigPhotoElement.querySelector('.social__comments');
-const socialCommentCountElement = bigPhotoElement.querySelector('.social__comment-count');
+const shownCommentsCountElement = bigPhotoElement.querySelector('.social__comment-shown-count');
+const totalCommentsCountElement = bigPhotoElement.querySelector('.social__comment-total-count');
 const likesCountElement = bigPhotoElement.querySelector('.likes-count');
 const commentsLoaderElement = bigPhotoElement.querySelector('.comments-loader');
 
@@ -40,7 +41,8 @@ const renderComments = () => {
   socialCommentsElement.append(...comments.map(createComment));
   commentsShown += comments.length;
   commentsLoaderElement.classList.toggle('hidden', commentsShown === currentComments.length);
-  socialCommentCountElement.innerHTML = `${commentsShown} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+  shownCommentsCountElement.textContent = commentsShown;
+  totalCommentsCountElement.textContent = currentComments.length;
 };
 
 const onCommentsLoaderClick = () => renderComments();

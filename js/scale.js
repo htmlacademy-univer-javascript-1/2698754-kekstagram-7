@@ -30,5 +30,3 @@ const initScale = (signal) => {
 };
 
 export { previewElement, initScale, resetScale };
-
-

@@ -69,6 +69,10 @@ noUiSlider.create(sliderElement, {
   start: DEFAULT_EFFECT.max,
   step: DEFAULT_EFFECT.step,
   connect: 'lower',
+  format: {
+    to: (value) => Number(value),
+    from: (value) => Number(value),
+  },
 });
 hideSlider();
 

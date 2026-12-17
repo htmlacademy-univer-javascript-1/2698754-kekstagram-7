@@ -165,6 +165,7 @@ const onFormSubmit = (evt) => {
 };
 
 const showModal = () => {
+  pristine.reset();
   overlayElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
@@ -177,6 +178,7 @@ const showModal = () => {
   initScale(signal);
   initEffects(signal);
 };
+
 
 const onFileInputChange = () => {
   loadUserPhoto();
