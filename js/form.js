@@ -48,7 +48,7 @@ const pristine = new Pristine(formElement, {
 const normalizeTags = (tagString) => tagString
   .trim()
   .split(/\s+/)
-  .filter((tag) => Boolean(tag.length));
+  .filter((tag) => tag.length > 0);
 
 const hasValidTags = (value) => normalizeTags(value).every((tag) => VALID_SYMBOLS.test(tag));
 
@@ -118,8 +118,8 @@ const loadUserPhoto = () => {
   if (isImage) {
     const url = URL.createObjectURL(file);
     previewElement.src = url;
-    effectPreviewElements.forEach((preview) => {
-      preview.style.backgroundImage = `url(${url})`;
+    effectPreviewElements.forEach((effectPreviewElement) => {
+      effectPreviewElement.style.backgroundImage = `url(${url})`;
     });
   }
 };

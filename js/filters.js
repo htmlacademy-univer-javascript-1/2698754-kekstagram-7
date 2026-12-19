@@ -43,16 +43,16 @@ const getFilteredPhotos = () => {
 };
 
 const onFiltersFormClick = (evt) => {
-  const clickedButton = evt.target.closest('.img-filters__button');
+  const clickedButtonElement = evt.target.closest('.img-filters__button');
 
-  if (!clickedButton || clickedButton.id === currentFilter) {
+  if (!clickedButtonElement || clickedButtonElement.id === currentFilter) {
     return;
   }
 
   activeButtonElement.classList.remove('img-filters__button--active');
-  activeButtonElement = clickedButton;
+  activeButtonElement = clickedButtonElement;
   activeButtonElement.classList.add('img-filters__button--active');
-  currentFilter = clickedButton.id;
+  currentFilter = clickedButtonElement.id;
 
   renderCallback(getFilteredPhotos());
 };
