@@ -62,7 +62,7 @@ const onDocumentKeydown = (evt) => {
   }
 };
 
-const openBigPhoto = (data) => {
+const openBigPhoto = (photo) => {
   bigPhotoElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
@@ -73,12 +73,12 @@ const openBigPhoto = (data) => {
   bigPhotoCloseElement.addEventListener('click', onBigPhotoCloseClick, { signal });
   commentsLoaderElement.addEventListener('click', onCommentsLoaderClick, { signal });
 
-  socialCaptionElement.textContent = data.description;
-  bigPhotoImgElement.src = data.url;
-  bigPhotoImgElement.alt = data.description;
-  likesCountElement.textContent = data.likes;
+  socialCaptionElement.textContent = photo.description;
+  bigPhotoImgElement.src = photo.url;
+  bigPhotoImgElement.alt = photo.description;
+  likesCountElement.textContent = photo.likes;
 
-  currentComments = data.comments;
+  currentComments = photo.comments;
   commentsShown = 0;
   socialCommentsElement.innerHTML = '';
   renderComments();

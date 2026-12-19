@@ -6,8 +6,8 @@ const picturesContainerElement = document.querySelector('.pictures');
 let currentPhotos = [];
 
 const clearPhotos = () => {
-  const pictures = picturesContainerElement.querySelectorAll('.picture');
-  pictures.forEach((picture) => picture.remove());
+  const pictureElements = picturesContainerElement.querySelectorAll('.picture');
+  pictureElements.forEach((pictureElement) => pictureElement.remove());
 };
 
 const createPictureElement = (photo) => {
@@ -25,14 +25,14 @@ const createPictureElement = (photo) => {
 };
 
 const onPicturesContainerClick = (evt) => {
-  const thumbnail = evt.target.closest('.picture');
+  const thumbnailElement = evt.target.closest('.picture');
 
-  if (!thumbnail) {
+  if (!thumbnailElement) {
     return;
   }
 
   evt.preventDefault();
-  const pictureId = Number(thumbnail.dataset.pictureId);
+  const pictureId = Number(thumbnailElement.dataset.pictureId);
   const photo = currentPhotos.find((item) => item.id === pictureId);
 
   openBigPhoto(photo);
