@@ -16,16 +16,16 @@ let renderCallback = null;
 let activeButtonElement = imgFiltersFormElement.querySelector('.img-filters__button--active');
 
 const getRandomPhotos = (items) => {
-  const copy = items.slice();
+  const itemsCopy = items.slice();
 
-  const count = Math.min(RANDOM_PHOTOS_COUNT, copy.length);
+  const count = Math.min(RANDOM_PHOTOS_COUNT, itemsCopy.length);
 
   for (let i = 0; i < count; i++) {
-    const j = i + Math.floor(Math.random() * (copy.length - i));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    const j = i + Math.floor(Math.random() * (itemsCopy.length - i));
+    [itemsCopy[i], itemsCopy[j]] = [itemsCopy[j], itemsCopy[i]];
   }
 
-  return copy.slice(0, count);
+  return itemsCopy.slice(0, count);
 };
 
 const getDiscussedPhotos = (items) =>
